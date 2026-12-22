@@ -126,7 +126,7 @@ export class BleLink extends EventTarget {
         server = await this.device.gatt.connect();
         // A real connection takes a second or so. Returning at once means the phone's Bluetooth stack still had a connection (or a
         // stale record of one) open: the usual reason for a link that looks connected but then never answers.
-        if (Date.now() - t0 < 150) this._log(`GATT connect returned after ${Date.now() - t0} ms: the phone already had a connection open to the battery (stale link, another tab or the installed app?)`);
+        if (Date.now() - t0 < 150) this._log(`GATT connect returned after ${Date.now() - t0} ms: the phone already had a connection open to the battery (the EcoFlow app in the background, another tab or the installed app, or a stale link?)`);
         break;
       } catch (e) {
         if (attempt >= 3) throw e;

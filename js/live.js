@@ -22,7 +22,7 @@ export function connectHint(attempt, signal, reason = '') {
   const weak = signal && signal.rssi <= -85;
   if (weak) parts.push(`The signal is weak (${signal.rssi} dBm): move the phone closer to the battery.`);
   if (unanswered && !weak && attempt >= 2) {
-    parts.push('The signal is fine, but the battery is not answering over the connection the phone opened. Close any other tab or installed copy of this page, then turn the phone\'s Bluetooth off and on (or restart the battery\'s Bluetooth).');
+    parts.push('The signal is fine, but the phone already has a Bluetooth connection open to the battery that is not this page\'s: usually the EcoFlow app running in the background, or another copy of this page. Force-stop those (Android Settings > Apps > EcoFlow > Force stop), then turn Bluetooth off and on.');
   } else if (attempt >= 2) {
     parts.push('Make sure no other phone or the EcoFlow app is connected to it (it accepts one connection at a time).');
   }

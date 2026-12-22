@@ -43,8 +43,7 @@ test('a weak link that lists no services is not mistaken for a lost permission',
 test('a good signal with a connection that never answers points at the phone side', () => {
   const r = 'Turning on notifications timed out after 8 s';
   assert.equal(connectHint(1, { rssi: -69 }, r), ''); // first failure: just retry
-  assert.match(connectHint(2, { rssi: -69 }, r), /signal is fine.*turn the phone's Bluetooth off and on/s);
-  assert.doesNotMatch(connectHint(2, { rssi: -69 }, r), /EcoFlow app is connected/);
-  assert.match(connectHint(2, { rssi: -92 }, r), /weak/); // weak signal keeps the distance advice
+  assert.match(connectHint(2, { rssi: -69 }, r), /signal is fine.*EcoFlow app.*Force-stop.*Bluetooth off and on/s);
+    assert.match(connectHint(2, { rssi: -92 }, r), /weak/); // weak signal keeps the distance advice
   assert.match(connectHint(2, { rssi: -69 }, 'something else'), /EcoFlow app/);
 });
