@@ -121,7 +121,14 @@ export class BleLink extends EventTarget {
     this._log('connecting GATT…');
     let server;
     for (let attempt = 1; ; attempt++) { // weak signal (-90 dBm or worse) often needs a retry
-      try { server = await this.device.gatt.connect(); break; } catch (e) {
+      try {
+        const t0 = Date.now();
+        server = await this.device.gatt.connect();
+        // A real connection takes a second or so. Returning at once means the phone's Bluetooth stack still had a connection (or a
+        // stale record of one) open: the usual reason for a link that looks connected but then never answers.
+        if (Date.now() - t0 < 150) this._log(`GATT connect returned after ${Date.now() - t0} ms: the phone already had a connection open to the battery (stale link, another tab or the installed app?)`);
+        break;
+      } catch (e) {
         if (attempt >= 3) throw e;
         this._log(`connect attempt ${attempt} failed (${e.message}); retrying…`);
         await sleep(1000);

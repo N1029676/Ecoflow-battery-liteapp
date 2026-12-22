@@ -655,7 +655,7 @@ function scheduleReconnect(reason, delay = Math.min(30000, T.retryMs * 2 ** Math
   stopPolling(); stopWatchdog(); session = null; signalShownAt = null;
   attempt++;
   setStatus(delay ? `Reconnecting in ${Math.ceil(delay / 1000)} s` : 'Reconnecting…', 'warn');
-  if (delay) say(`${reason}. Reconnecting in ${Math.ceil(delay / 1000)} s (attempt ${attempt}). ${connectHint(attempt, signal)}`.trim(), 'dim');
+  if (delay) say(`${reason}. Reconnecting in ${Math.ceil(delay / 1000)} s (attempt ${attempt}). ${connectHint(attempt, signal, reason)}`.trim(), 'dim');
   const run = async () => {
     reconnectTimer = null;
     if (!want) return;

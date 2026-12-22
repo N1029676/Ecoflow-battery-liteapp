@@ -39,3 +39,12 @@ test('a weak link that lists no services is not mistaken for a lost permission',
   assert.equal(classifyConnectError('NotAllowedError: Origin is not allowed', { attempt: 0 }).kind, 'permission');
   assert.equal(classifyConnectError('Turning on notifications timed out after 8 s').kind, 'other');
 });
+
+test('a good signal with a connection that never answers points at the phone side', () => {
+  const r = 'Turning on notifications timed out after 8 s';
+  assert.equal(connectHint(1, { rssi: -69 }, r), ''); // first failure: just retry
+  assert.match(connectHint(2, { rssi: -69 }, r), /signal is fine.*forget.*turn Bluetooth off and on/s);
+  assert.doesNotMatch(connectHint(2, { rssi: -69 }, r), /EcoFlow app is connected/);
+  assert.match(connectHint(2, { rssi: -92 }, r), /weak/); // weak signal keeps the distance advice
+  assert.match(connectHint(2, { rssi: -69 }, 'something else'), /EcoFlow app/);
+});

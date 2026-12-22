@@ -774,7 +774,9 @@
       let server;
       for (let attempt2 = 1; ; attempt2++) {
         try {
+          const t0 = Date.now();
           server = await this.device.gatt.connect();
+          if (Date.now() - t0 < 150) this._log(`GATT connect returned after ${Date.now() - t0} ms: the phone already had a connection open to the battery (stale link, another tab or the installed app?)`);
           break;
         } catch (e) {
           if (attempt2 >= 3) throw e;
@@ -1769,10 +1771,16 @@
     if (!signal2) return "";
     return `${signal2.rssi} dBm${signal2.rssi <= -85 ? " (weak)" : ""}`;
   }
-  function connectHint(attempt2, signal2) {
+  function connectHint(attempt2, signal2, reason = "") {
     const parts = [];
-    if (signal2 && signal2.rssi <= -85) parts.push(`The signal is weak (${signal2.rssi} dBm): move the phone closer to the battery.`);
-    if (attempt2 >= 2) parts.push("Make sure no other phone or the EcoFlow app is connected to it (it accepts one connection at a time).");
+    const unanswered = /notifications timed out/i.test(reason);
+    const weak = signal2 && signal2.rssi <= -85;
+    if (weak) parts.push(`The signal is weak (${signal2.rssi} dBm): move the phone closer to the battery.`);
+    if (unanswered && !weak && attempt2 >= 2) {
+      parts.push("The signal is fine, but the battery is not answering over the connection the phone opened. Close any other tab or installed copy of this page, then in Android Settings > Bluetooth forget any saved EcoFlow / EF- entry and turn Bluetooth off and on.");
+    } else if (attempt2 >= 2) {
+      parts.push("Make sure no other phone or the EcoFlow app is connected to it (it accepts one connection at a time).");
+    }
     return parts.join(" ");
   }
   function classifyConnectError(message, { knownBattery = false, attempt: attempt2 = 0 } = {}) {
@@ -2693,7 +2701,7 @@
     signalShownAt = null;
     attempt++;
     setStatus(delay ? `Reconnecting in ${Math.ceil(delay / 1e3)} s` : "Reconnecting\u2026", "warn");
-    if (delay) say(`${reason}. Reconnecting in ${Math.ceil(delay / 1e3)} s (attempt ${attempt}). ${connectHint(attempt, signal)}`.trim(), "dim");
+    if (delay) say(`${reason}. Reconnecting in ${Math.ceil(delay / 1e3)} s (attempt ${attempt}). ${connectHint(attempt, signal, reason)}`.trim(), "dim");
     const run = async () => {
       reconnectTimer = null;
       if (!want) return;
