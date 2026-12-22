@@ -80,7 +80,7 @@
   .batt { min-width:96px; } .batt.last { border-color:var(--acc); color:var(--acc); }
   .batt.active { border-color:var(--warn); } .batt.on { border-color:var(--ok); font-weight:600; }
   .batt.on::before { content:'●'; color:var(--ok); margin-right:6px; }
-  .battrow { display:flex; gap:8px; align-items:center; margin-top:6px; } .battrow input { flex:1; min-width:0; } .battrow small { white-space:nowrap; }
+  .battrow { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; margin-top:8px; } .battrow input { flex:1 1 100%; min-width:0; } .battrow small { flex:1; white-space:nowrap; } .battrow button { padding:6px 10px; font-size:13px; white-space:nowrap; }
   #log { height:300px; overflow:auto; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px; font:12px/1.35 ui-monospace, monospace; white-space:pre-wrap; word-break:break-all; }
   #log .dim { color:var(--mut); } #log .err { color:var(--bad); }
   table { width:100%; border-collapse:collapse; font-size:12px; } th, td { text-align:left; padding:3px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
@@ -321,7 +321,7 @@
   </div>
 </div>
 
-<p class="ver"><small id="version" data-v="__VERSION__">Version __VERSION__</small></p>
+<p class="ver"><small id="version" data-v="__VERSION__">Version __VERSION__ UTC</small></p>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

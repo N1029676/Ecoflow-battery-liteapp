@@ -394,14 +394,17 @@ function renderBatteries(connected = want && session?.authenticated && !establis
 /** The Advanced list: rename / remove. Rebuilt only when the list changes (so typing is not interrupted). */
 function renderBatteryManager() {
   $('battList').replaceChildren(...batteries.list.map((b) => {
-    const row = document.createElement('div'), name = document.createElement('input'), ser = document.createElement('small'), rm = document.createElement('button');
+    const row = document.createElement('div'), name = document.createElement('input'), ser = document.createElement('small'), rm = document.createElement('button'), rc = document.createElement('button');
     row.className = 'battrow';
     name.value = displayName(b); name.maxLength = 40; name.setAttribute('aria-label', `Name for serial ${b.serial}`);
     name.onchange = () => { batteries.rename(b.serial, name.value === `Battery ${b.serial.slice(-4)}` ? '' : name.value); renderBatteries(); updateCharts(); };
     ser.textContent = b.serial;
     rm.type = 'button'; rm.textContent = 'Remove'; rm.className = 'rm';
     rm.onclick = () => removeBattery(b.serial);
-    row.append(name, ser, rm);
+    rc.type = 'button'; rc.textContent = 'Re-choose'; rc.className = 'rechoose'; rc.disabled = !b.deviceId;
+    rc.title = "Remove Chrome's access to this battery (the saved battery and its history stay). Next time you tap its name, Chrome asks you to choose it again.";
+    rc.onclick = () => forgetAccess(b.serial);
+    row.append(name, ser, rc, rm);
     return row;
   }));
   $('battNote').textContent = batteries.list.length ? (BleLink.canRemember ? '' : "This browser can't remember devices across visits: after a reload you will choose the battery again (the page checks it is the right one).")
@@ -416,6 +419,18 @@ function rememberBattery() {
   if (!wasKnown) log(`Added battery ${ctx.serial}`);
   renderBatteryManager(); renderBatteries(); updateCharts(); // the charts follow the battery that is connected
   if (!hadSession) { const n = connectNotice(batteries, requestedSerial, ctx.serial, wasKnown); if (n) say(n, 'dim'); } // only on the first connection, not on automatic reconnects
+}
+
+/** Take back the browser's permission for a battery but keep it in the list (with its history): the next tap shows the chooser. */
+async function forgetAccess(serial) {
+  const b = batteries.get(serial);
+  if (!b?.deviceId) return;
+  if (want && ctx?.serial === serial) { stopAll(); setStatus('Disconnected'); }
+  const old = b.deviceId;
+  batteries.clearDeviceId(serial);
+  link?.drop(old); await BleLink.forget(old);
+  renderBatteryManager(); renderBatteries();
+  say(`Removed Chrome's access to ${displayName(b)}. Tap its name to choose it again.`, 'dim');
 }
 
 async function removeBattery(serial) {

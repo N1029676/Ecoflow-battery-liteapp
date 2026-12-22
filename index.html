@@ -80,7 +80,7 @@
   .batt { min-width:96px; } .batt.last { border-color:var(--acc); color:var(--acc); }
   .batt.active { border-color:var(--warn); } .batt.on { border-color:var(--ok); font-weight:600; }
   .batt.on::before { content:'●'; color:var(--ok); margin-right:6px; }
-  .battrow { display:flex; gap:8px; align-items:center; margin-top:6px; } .battrow input { flex:1; min-width:0; } .battrow small { white-space:nowrap; }
+  .battrow { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; margin-top:8px; } .battrow input { flex:1 1 100%; min-width:0; } .battrow small { flex:1; white-space:nowrap; } .battrow button { padding:6px 10px; font-size:13px; white-space:nowrap; }
   #log { height:300px; overflow:auto; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px; font:12px/1.35 ui-monospace, monospace; white-space:pre-wrap; word-break:break-all; }
   #log .dim { color:var(--mut); } #log .err { color:var(--bad); }
   table { width:100%; border-collapse:collapse; font-size:12px; } th, td { text-align:left; padding:3px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
@@ -321,7 +321,7 @@
   </div>
 </div>
 
-<p class="ver"><small id="version" data-v="2026-12-22">Version 2026-12-22</small></p>
+<p class="ver"><small id="version" data-v="2026-12-22 04:37">Version 2026-12-22 04:37 UTC</small></p>
 <script>
 (() => {
   // js/crc.js
@@ -2366,7 +2366,7 @@
   }
   function renderBatteryManager() {
     $("battList").replaceChildren(...batteries.list.map((b) => {
-      const row = document.createElement("div"), name = document.createElement("input"), ser = document.createElement("small"), rm = document.createElement("button");
+      const row = document.createElement("div"), name = document.createElement("input"), ser = document.createElement("small"), rm = document.createElement("button"), rc = document.createElement("button");
       row.className = "battrow";
       name.value = displayName(b);
       name.maxLength = 40;
@@ -2381,7 +2381,13 @@
       rm.textContent = "Remove";
       rm.className = "rm";
       rm.onclick = () => removeBattery(b.serial);
-      row.append(name, ser, rm);
+      rc.type = "button";
+      rc.textContent = "Re-choose";
+      rc.className = "rechoose";
+      rc.disabled = !b.deviceId;
+      rc.title = "Remove Chrome's access to this battery (the saved battery and its history stay). Next time you tap its name, Chrome asks you to choose it again.";
+      rc.onclick = () => forgetAccess(b.serial);
+      row.append(name, ser, rc, rm);
       return row;
     }));
     $("battNote").textContent = batteries.list.length ? BleLink.canRemember ? "" : "This browser can't remember devices across visits: after a reload you will choose the battery again (the page checks it is the right one)." : "No batteries yet. Press Add battery.";
@@ -2398,6 +2404,21 @@
       const n = connectNotice(batteries, requestedSerial, ctx.serial, wasKnown);
       if (n) say(n, "dim");
     }
+  }
+  async function forgetAccess(serial) {
+    const b = batteries.get(serial);
+    if (!b?.deviceId) return;
+    if (want && ctx?.serial === serial) {
+      stopAll();
+      setStatus("Disconnected");
+    }
+    const old = b.deviceId;
+    batteries.clearDeviceId(serial);
+    link?.drop(old);
+    await BleLink.forget(old);
+    renderBatteryManager();
+    renderBatteries();
+    say(`Removed Chrome's access to ${displayName(b)}. Tap its name to choose it again.`, "dim");
   }
   async function removeBattery(serial) {
     const b = batteries.get(serial);

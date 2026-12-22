@@ -178,8 +178,8 @@ check('and it disappears again when nothing is charging or discharging', await p
 // --- controls: AC output, charge and discharge limits ---
 const wlog = () => p.evaluate('window.__fake.writesLog');
 const waitCtl = (re, timeout = 8000) => p.waitForFunction((r) => new RegExp(r).test(document.getElementById('ctlMsg').textContent), re, { timeout });
-check('the page shows its version, which is a date', /^Version \d{4}-\d\d-\d\d$/.test(await text('version')), await text('version'));
-check('the log starts with the version', /EcoFlow Monitor version \d{4}-\d\d-\d\d/.test(await p.textContent('#log')), (await p.textContent('#log')).slice(0, 80));
+check('the page shows its version: build date and time', /^Version \d{4}-\d\d-\d\d \d\d:\d\d UTC$/.test(await text('version')), await text('version'));
+check('the log starts with the version', /EcoFlow Monitor version \d{4}-\d\d-\d\d \d\d:\d\d/.test(await p.textContent('#log')), (await p.textContent('#log')).slice(0, 80));
 check('controls are hidden by default', (await p.isHidden('#controls')) && (await p.getAttribute('#ctlBtn', 'aria-expanded')) === 'false' && !(await p.isVisible('#acBtn')) && !(await p.isVisible('#chgOpts')) && !(await p.isVisible('#dsgOpts')) && !(await p.isVisible('#acwOpts')) && !(await p.isVisible('#dcaOpts')));
 await p.click('#ctlBtn');
 check('controls expand on demand and show the battery\'s current values', (await p.isVisible('#acBtn')) && (await text('acNow')) === 'Off' && (await text('chgNow')) === 'Currently 100%' && (await text('dsgNow')) === 'Currently 0%');
@@ -473,6 +473,10 @@ await p.fill('#battList .battrow:nth-child(1) input', 'Garage');
 await p.keyboard.press('Enter');
 await p.click('#battList .battrow:nth-child(1) small'); // blur commits the change
 check('rename updates the button and is saved', JSON.stringify(await names()) === '["Garage","Battery 0002"]' && (await batt()).list[0].nickname === 'Garage', JSON.stringify(await names()));
+await p.click('#battList .battrow:nth-child(2) .rechoose');
+await p.waitForFunction(() => JSON.parse(localStorage.getItem('ef.batteries')).list[1].deviceId === null, null, { timeout: 3000 });
+const grantedRc = await p.evaluate(() => JSON.parse(localStorage.getItem('fake.granted')));
+check('Re-choose removes the browser permission but keeps the battery, its history and the current connection', JSON.stringify(await names()) === '["Garage","Battery 0002"]' && !grantedRc.includes('fake-device-id-0001') && (await p.evaluate(() => localStorage.getItem('ef.history.TESTX0000000002'))) !== null && (await text('status')) === 'Connected' && (await p.isDisabled('#battList .battrow:nth-child(2) .rechoose')), JSON.stringify(grantedRc));
 await p.click('#battList .battrow:nth-child(2) .rm');
 check('removing a battery also deletes its history', (await p.evaluate(() => localStorage.getItem('ef.history.TESTX0000000002'))) === null && (await p.evaluate(() => localStorage.getItem('ef.history.TESTX0000000001'))) !== null);
 const granted1 = await p.evaluate(() => JSON.parse(localStorage.getItem('fake.granted')));
