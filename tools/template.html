@@ -52,6 +52,7 @@
   @media (prefers-reduced-motion: reduce) { .beat.b { animation:none; opacity:1; } }
   .pausenote { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px; padding:6px 10px; border:1px solid var(--warn); border-radius:8px; color:var(--warn); font-size:13px; }
   .pausenote[hidden] { display:none; } .pausenote button { padding:4px 10px; }
+  .ver { text-align:center; margin:18px 0 6px; color:var(--mut); } .ver small { font-size:12px; font-variant-numeric:tabular-nums; }
   .eta { margin:0 0 10px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); font-size:13px; font-variant-numeric:tabular-nums; }
   .eta-top, .eta-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } /* never wraps, so nothing below it moves */
   .eta-sub { color:var(--mut); margin-top:2px; }
@@ -320,6 +321,7 @@
   </div>
 </div>
 
+<p class="ver"><small id="version" data-v="__VERSION__">Version __VERSION__</small></p>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

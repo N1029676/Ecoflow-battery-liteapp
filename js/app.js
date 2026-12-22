@@ -751,6 +751,8 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+log(`EcoFlow Monitor version ${$('version')?.dataset.v ?? 'unknown'}`, 'dim'); // first line of every copied log
+
 // ---------- install as an app ----------
 let installEvent = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; $('install').hidden = false; });

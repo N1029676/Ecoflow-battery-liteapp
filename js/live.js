@@ -14,7 +14,7 @@ export function signalText(signal) {
 /**
  * What to suggest after failed connection attempts (empty for the first one). `signal` = { rssi } or null; `reason` = the last error.
  * A good signal plus a connection that opens but then never answers points at the phone's side (a stuck or stale Bluetooth link,
- * or an old pairing), not at distance.
+ * or a stale connection record), not at distance.
  */
 export function connectHint(attempt, signal, reason = '') {
   const parts = [];
@@ -22,7 +22,7 @@ export function connectHint(attempt, signal, reason = '') {
   const weak = signal && signal.rssi <= -85;
   if (weak) parts.push(`The signal is weak (${signal.rssi} dBm): move the phone closer to the battery.`);
   if (unanswered && !weak && attempt >= 2) {
-    parts.push('The signal is fine, but the battery is not answering over the connection the phone opened. Close any other tab or installed copy of this page, then in Android Settings > Bluetooth forget any saved EcoFlow / EF- entry and turn Bluetooth off and on.');
+    parts.push('The signal is fine, but the battery is not answering over the connection the phone opened. Close any other tab or installed copy of this page, then turn the phone\'s Bluetooth off and on (or restart the battery\'s Bluetooth).');
   } else if (attempt >= 2) {
     parts.push('Make sure no other phone or the EcoFlow app is connected to it (it accepts one connection at a time).');
   }

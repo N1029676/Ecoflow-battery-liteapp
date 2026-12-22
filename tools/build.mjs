@@ -10,5 +10,8 @@ const js = out.outputFiles[0].text.replaceAll('</script', '<\\/script');
 const tpl = readFileSync('tools/template.html', 'utf8');
 const marker = '<script type="module" src="js/app.js"></script>';
 if (!tpl.includes(marker)) throw new Error('template marker missing');
-writeFileSync('index.html', tpl.replace(marker, () => `<script>\n${js}</script>`));
+// The version is the build date (YYYY-MM-DD, UTC); VERSION=... overrides it.
+const version = process.env.VERSION || new Date().toISOString().slice(0, 10);
+writeFileSync('index.html', tpl.replace(marker, () => `<script>\n${js}</script>`).replaceAll('__VERSION__', version));
+console.log(`version ${version}`);
 console.log(`index.html written (${(readFileSync('index.html').length / 1024).toFixed(0)} KB)`);

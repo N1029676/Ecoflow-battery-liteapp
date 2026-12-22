@@ -76,7 +76,8 @@ On Android, Chrome can't easily open a local HTML file as a trusted page; host `
 ## Developing
 
 `index.html` is generated: edit `js/*` and `tools/template.html`, then `npm run build`
-(needs `npm install` once for esbuild). `npm test` runs the protocol tests.
+(needs `npm install` once for esbuild). `npm test` runs the protocol tests. The version shown at the bottom of the page (and on the
+first line of the copied log) is the build date, e.g. `2026-12-22`; `VERSION=... npm run build` overrides it. Rebuild before publishing.
 
 ## If it can't find GATT services
 

@@ -52,6 +52,7 @@
   @media (prefers-reduced-motion: reduce) { .beat.b { animation:none; opacity:1; } }
   .pausenote { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px; padding:6px 10px; border:1px solid var(--warn); border-radius:8px; color:var(--warn); font-size:13px; }
   .pausenote[hidden] { display:none; } .pausenote button { padding:4px 10px; }
+  .ver { text-align:center; margin:18px 0 6px; color:var(--mut); } .ver small { font-size:12px; font-variant-numeric:tabular-nums; }
   .eta { margin:0 0 10px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); font-size:13px; font-variant-numeric:tabular-nums; }
   .eta-top, .eta-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } /* never wraps, so nothing below it moves */
   .eta-sub { color:var(--mut); margin-top:2px; }
@@ -320,6 +321,7 @@
   </div>
 </div>
 
+<p class="ver"><small id="version" data-v="2026-12-22">Version 2026-12-22</small></p>
 <script>
 (() => {
   // js/crc.js
@@ -1777,7 +1779,7 @@
     const weak = signal2 && signal2.rssi <= -85;
     if (weak) parts.push(`The signal is weak (${signal2.rssi} dBm): move the phone closer to the battery.`);
     if (unanswered && !weak && attempt2 >= 2) {
-      parts.push("The signal is fine, but the battery is not answering over the connection the phone opened. Close any other tab or installed copy of this page, then in Android Settings > Bluetooth forget any saved EcoFlow / EF- entry and turn Bluetooth off and on.");
+      parts.push("The signal is fine, but the battery is not answering over the connection the phone opened. Close any other tab or installed copy of this page, then turn the phone's Bluetooth off and on (or restart the battery's Bluetooth).");
     } else if (attempt2 >= 2) {
       parts.push("Make sure no other phone or the EcoFlow app is connected to it (it accepts one connection at a time).");
     }
@@ -2828,6 +2830,7 @@
       scheduleReconnect("Page visible again", 0);
     }
   });
+  log(`EcoFlow Monitor version ${$("version")?.dataset.v ?? "unknown"}`, "dim");
   var installEvent = null;
   addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
