@@ -766,7 +766,8 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-log(`EcoFlow Monitor version ${$('version')?.dataset.v ?? 'unknown'}`, 'dim'); // first line of every copied log
+log(`EcoFlow Monitor version ${$('version')?.dataset.v ?? 'unknown'}`, 'dim'); // first lines of every copied log
+log(`browser: ${navigator.userAgent}`, 'dim');
 
 // ---------- install as an app ----------
 let installEvent = null;

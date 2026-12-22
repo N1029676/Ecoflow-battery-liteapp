@@ -124,9 +124,13 @@ export class BleLink extends EventTarget {
       try {
         const t0 = Date.now();
         server = await this.device.gatt.connect();
-        // A real connection takes a second or so. Returning at once means the phone's Bluetooth stack still had a connection (or a
-        // stale record of one) open: the usual reason for a link that looks connected but then never answers.
-        if (Date.now() - t0 < 150) this._log(`GATT connect returned after ${Date.now() - t0} ms: the phone already had a connection open to the battery (the EcoFlow app in the background, another tab or the installed app, or a stale link?)`);
+        // A real connection takes a second or so. Returning at once means the phone's Bluetooth stack still had the connection open:
+        // our own link from a moment ago (it closes slowly), or, if we had not connected recently, something else on the phone.
+        if (Date.now() - t0 < 150) {
+          this._log(Date.now() - (this._closedAt ?? 0) < 15000
+            ? `GATT connect returned after ${Date.now() - t0} ms: the previous link of this page had not closed yet`
+            : `GATT connect returned after ${Date.now() - t0} ms: the phone already had a connection open to the battery (the EcoFlow app in the background, another tab or the installed app, or a stale link?)`);
+        }
         break;
       } catch (e) {
         if (attempt >= 3) throw e;
@@ -167,7 +171,7 @@ export class BleLink extends EventTarget {
   async _startNotifications(tries = 3, timeoutMs = 8000) {
     for (let attempt = 1; ; attempt++) {
       try { await withTimeout(this.notifyChar.startNotifications(), timeoutMs, 'Turning on notifications'); return; } catch (e) {
-        if (/timed out/.test(e.message)) { this._intentional = true; try { this.device?.gatt?.disconnect(); } catch {} throw e; } // a hung operation cannot be retried on the same link
+        if (/timed out/.test(e.message)) { this._intentional = true; this._closedAt = Date.now(); try { this.device?.gatt?.disconnect(); } catch {} throw e; } // a hung operation cannot be retried on the same link
         if (attempt >= tries) throw e;
         this._log(`startNotifications attempt ${attempt} failed (${e.message}); retrying…`);
         await sleep(500);
@@ -193,6 +197,7 @@ export class BleLink extends EventTarget {
 
   /** Close the link on purpose (no auto-reconnect). */
   disconnect() {
+    this._closedAt = Date.now();
     this._intentional = true;
     this._detach();
     try { this.device?.gatt?.disconnect(); } catch {}

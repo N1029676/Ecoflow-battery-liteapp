@@ -321,7 +321,7 @@
   </div>
 </div>
 
-<p class="ver"><small id="version" data-v="2026-12-22 04:46">Version 2026-12-22 04:46 UTC</small></p>
+<p class="ver"><small id="version" data-v="2026-12-22 04:52">Version 2026-12-22 04:52 UTC</small></p>
 <script>
 (() => {
   // js/crc.js
@@ -778,7 +778,9 @@
         try {
           const t0 = Date.now();
           server = await this.device.gatt.connect();
-          if (Date.now() - t0 < 150) this._log(`GATT connect returned after ${Date.now() - t0} ms: the phone already had a connection open to the battery (the EcoFlow app in the background, another tab or the installed app, or a stale link?)`);
+          if (Date.now() - t0 < 150) {
+            this._log(Date.now() - (this._closedAt ?? 0) < 15e3 ? `GATT connect returned after ${Date.now() - t0} ms: the previous link of this page had not closed yet` : `GATT connect returned after ${Date.now() - t0} ms: the phone already had a connection open to the battery (the EcoFlow app in the background, another tab or the installed app, or a stale link?)`);
+          }
           break;
         } catch (e) {
           if (attempt2 >= 3) throw e;
@@ -826,6 +828,7 @@
         } catch (e) {
           if (/timed out/.test(e.message)) {
             this._intentional = true;
+            this._closedAt = Date.now();
             try {
               this.device?.gatt?.disconnect();
             } catch {
@@ -858,6 +861,7 @@
     }
     /** Close the link on purpose (no auto-reconnect). */
     disconnect() {
+      this._closedAt = Date.now();
       this._intentional = true;
       this._detach();
       try {
@@ -1779,7 +1783,7 @@
     const weak = signal2 && signal2.rssi <= -85;
     if (weak) parts.push(`The signal is weak (${signal2.rssi} dBm): move the phone closer to the battery.`);
     if (unanswered && !weak && attempt2 >= 2) {
-      parts.push("The signal is fine, but the phone already has a Bluetooth connection open to the battery that is not this page's: usually the EcoFlow app running in the background, or another copy of this page. Force-stop those (Android Settings > Apps > EcoFlow > Force stop), then turn Bluetooth off and on.");
+      parts.push("The signal is fine, but the battery is not answering over the open connection. Close the EcoFlow app and any other copy of this page, turn the phone's Bluetooth off and on, and if it keeps happening restart the battery's Bluetooth (or the battery).");
     } else if (attempt2 >= 2) {
       parts.push("Make sure no other phone or the EcoFlow app is connected to it (it accepts one connection at a time).");
     }
@@ -2852,6 +2856,7 @@
     }
   });
   log(`EcoFlow Monitor version ${$("version")?.dataset.v ?? "unknown"}`, "dim");
+  log(`browser: ${navigator.userAgent}`, "dim");
   var installEvent = null;
   addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
