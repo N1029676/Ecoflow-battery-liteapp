@@ -321,7 +321,7 @@
   </div>
 </div>
 
-<p class="ver"><small id="version" data-v="2026-12-22 04:52">Version 2026-12-22 04:52 UTC</small></p>
+<p class="ver"><small id="version" data-v="2026-12-22 05:06">Version 2026-12-22 05:06 UTC</small></p>
 <script>
 (() => {
   // js/crc.js
@@ -679,6 +679,7 @@
       this.notifyChar = null;
       this.profile = null;
       this.onData = null;
+      this.settleMs = 0;
       this._q = Promise.resolve();
       this._intentional = false;
       this._listened = /* @__PURE__ */ new WeakSet();
@@ -812,6 +813,10 @@
       this.writeChar = found.w;
       this._log(`using profile ${found.name}`);
       this.notifyChar.addEventListener("characteristicvaluechanged", this._handler);
+      if (this.settleMs) {
+        this._log(`waiting ${this.settleMs} ms before turning on notifications`);
+        await sleep(this.settleMs);
+      }
       await this._startNotifications();
       await sleep(100);
     }
@@ -1894,6 +1899,8 @@
     stallMs: +q.get("stall") || 2e4,
     // no packets for this long => reconnect
     retryMs: +q.get("retry") || 2e3,
+    settleMs: q.has("settle") ? +q.get("settle") : 2e3,
+    // pause before turning on notifications (grows with each failed attempt)
     staleMs: +q.get("stale") || 5e3,
     // no message for this long: the readout turns amber
     ctlConfirmMs: +q.get("ctl") || 6e3,
@@ -2648,6 +2655,7 @@
       stopPolling();
       stopWatchdog();
       setStatus(hadSession ? "Reconnecting\u2026" : "Connecting\u2026", "warn");
+      link.settleMs = T.settleMs * Math.min(1 + attempt, 3);
       await link.connect();
       if (!want) {
         link.disconnect();

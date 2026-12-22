@@ -28,6 +28,7 @@ const T = {
   saveMs: +q.get('save') || 60000,     // how often history is written to localStorage
   stallMs: +q.get('stall') || 20000,   // no packets for this long => reconnect
   retryMs: +q.get('retry') || 2000,
+  settleMs: q.has('settle') ? +q.get('settle') : 2000, // pause before turning on notifications (grows with each failed attempt)
   staleMs: +q.get('stale') || 5000,       // no message for this long: the readout turns amber
   ctlConfirmMs: +q.get('ctl') || 6000,     // how long to wait for the battery to report a changed setting
   sigShowMs: +q.get('sigshow') || 10000,   // the signal reading is shown for this long after connecting, then fades out    // reconnect backoff base (doubles up to x16, max 30 s)
@@ -618,6 +619,7 @@ async function establish() {
   try {
     stopPolling(); stopWatchdog();
     setStatus(hadSession ? 'Reconnecting…' : 'Connecting…', 'warn');
+    link.settleMs = T.settleMs * Math.min(1 + attempt, 3); // nRF Connect enables notifications fine a few seconds after connecting; Chrome did it at once and hung
     await link.connect();
     if (!want) { link.disconnect(); return; } // cancelled while connecting
     const s = new EfSession({

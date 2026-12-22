@@ -33,6 +33,7 @@ export class BleLink extends EventTarget {
     this.notifyChar = null;
     this.profile = null;
     this.onData = null; // (Uint8Array) => void
+    this.settleMs = 0; // pause between finding the services and turning on notifications (some firmware is not ready for requests right away)
     this._q = Promise.resolve(); // GATT allows one operation at a time
     this._intentional = false; // true while WE are closing the link (so the app doesn't auto-reconnect)
     this._listened = new WeakSet(); // devices we already hooked 'gattserverdisconnected' on
@@ -159,6 +160,7 @@ export class BleLink extends EventTarget {
     this.writeChar = found.w;
     this._log(`using profile ${found.name}`);
     this.notifyChar.addEventListener('characteristicvaluechanged', this._handler);
+    if (this.settleMs) { this._log(`waiting ${this.settleMs} ms before turning on notifications`); await sleep(this.settleMs); }
     await this._startNotifications();
     await sleep(100);
   }

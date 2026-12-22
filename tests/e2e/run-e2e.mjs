@@ -21,7 +21,7 @@ p.on('pageerror', (e) => errs.push(e.message));
 p.on('dialog', (d) => d.accept());
 await p.addInitScript(WAKELOCK_STUB);
 await p.addInitScript(out.outputFiles[0].text);
-const url = pathToFileURL(resolve('index.html')).href + '?fine=1000&stall=3000&retry=300&save=500&stale=1000&sigshow=3000&ctl=1800';
+const url = pathToFileURL(resolve('index.html')).href + '?settle=0&fine=1000&stall=3000&retry=300&save=500&stale=1000&sigshow=3000&ctl=1800';
 const results = [];
 const check = (name, ok, extra = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + extra}`); };
 const text = (id) => p.textContent('#' + id);
